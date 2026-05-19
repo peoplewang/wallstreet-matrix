@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>華爾街矩陣</title>
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WS矩陣">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0a0c0f;
+  --bg2:      #0f1318;
+  --bg3:      #161b22;
+  --border:   #21262d;
+  --border2:  #30363d;
+  --text:     #e6edf3;
+  --text2:    #8b949e;
+  --text3:    #484f58;
+  --green:    #3fb950;
+  --green2:   #0d4a1f;
+  --red:      #f85149;
+  --red2:     #4a0d0d;
+  --yellow:   #d29922;
+  --blue:     #58a6ff;
+  --blue2:    #0d2a4a;
+  --accent:   #f0b429;
+  --mono:     'Space Mono', monospace;
+  --sans:     'Noto Sans TC', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+.header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--accent);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: #000;
+}
+.logo-text {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.logo-sub {
+  font-size: 10px;
+  color: var(--text2);
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+}
+.header-time {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  text-align: right;
+}
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ── CONTENT ── */
+.content { padding: 16px; max-width: 600px; margin: 0 auto; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.card-header {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+.card-header:active { background: var(--bg3); }
+.card-body {
+  padding: 0 14px 14px;
+  display: none;
+}
+.card-body.open { display: block; }
+.card-title {
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-chevron {
+  color: var(--text3);
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+.card-chevron.open { transform: rotate(180deg); }
+
+/* ── STOCK ITEM ── */
+.stock-item {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.stock-main {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.stock-ticker {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  width: 52px;
+  flex-shrink: 0;
+}
+.stock-name {
+  font-size: 12px;
+  color: var(--text2);
+  flex: 1;
+}
+.stock-price {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+}
+.stock-chg {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: right;
+  width: 60px;
+}
+.up { color: var(--green); }
+.dn { color: var(--red); }
+.nt { color: var(--text2); }
+
+.stock-detail {
+  display: none;
+  padding: 0 14px 12px;
+  border-top: 1px solid var(--border);
+}
+.stock-detail.open { display: block; }
+.indicator-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 10px;
+}
+.ind-box {
+  background: var(--bg3);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.ind-label {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: var(--mono);
+  margin-bottom: 3px;
+}
+.ind-value {
+  font-size: 13px;
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.ind-sub {
+  font-size: 10px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-family: var(--mono);
+  margin-right: 4px;
+  margin-top: 4px;
+}
+.badge-up   { background: var(--green2); color: var(--green); }
+.badge-dn   { background: var(--red2);   color: var(--red); }
+.badge-warn { background: #2d2208; color: var(--yellow); }
+.badge-info { background: var(--blue2);  color: var(--blue); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px; border-radius: 8px; border: none;
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  font-family: var(--sans); transition: opacity 0.15s;
+  width: 100%;
+}
+.btn:active { opacity: 0.75; }
+.btn-primary { background: var(--accent); color: #000; }
+.btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); }
+.btn-danger { background: var(--red2); color: var(--red); border: 1px solid #6b1d1d; }
+.btn-sm {
+  padding: 7px 14px; font-size: 12px; width: auto;
+  border-radius: 6px;
+}
+
+/* ── FORM ── */
+.form-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+.form-input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 10px 12px; color: var(--text);
+  font-family: var(--mono); font-size: 13px; outline: none;
+  transition: border 0.15s;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-row { margin-bottom: 12px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ── ANALYSIS ── */
+.analysis-box {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  color: var(--text);
+  margin-top: 12px;
+}
+.analysis-placeholder {
+  color: var(--text3);
+  text-align: center;
+  padding: 40px 20px;
+  font-size: 13px;
+}
+
+/* ── LOADING ── */
+.loading-bar {
+  height: 2px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.loading-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* ── SUMMARY CARDS ── */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.sum-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+.sum-label { font-size: 10px; color: var(--text3); font-family: var(--mono); margin-bottom: 4px; }
+.sum-value { font-size: 18px; font-family: var(--mono); font-weight: 700; }
+.sum-sub   { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+.section-label {
+  font-size: 10px; color: var(--text3); font-family: var(--mono);
+  letter-spacing: 0.12em; margin-bottom: 10px; margin-top: 16px;
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 10px 18px; font-size: 13px;
+  opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  z-index: 999; white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  display: none; align-items: flex-end; z-index: 200;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2); border-radius: 16px 16px 0 0;
+  border: 1px solid var(--border); padding: 20px 16px 32px;
+  width: 100%; max-height: 85vh; overflow-y: auto;
+}
+.modal-title {
+  font-size: 15px; font-weight: 700; margin-bottom: 16px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal-close { color: var(--text2); cursor: pointer; font-size: 20px; }
+
+/* ── SETTINGS ── */
+.api-status {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--text2);
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); }
+.dot.ok { background: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">WS</div>
+    <div>
+      <div class="logo-text">華爾街矩陣</div>
+      <div class="logo-sub">IC MEMO SYSTEM</div>
+    </div>
+  </div>
+  <div class="header-time" id="header-time"></div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('tw')">🇹🇼 台股</div>
+  <div class="tab" onclick="switchTab('us')">🇺🇸 美股</div>
+  <div class="tab" onclick="switchTab('analysis')">🧠 分析</div>
+  <div class="tab" onclick="switchTab('settings')">⚙️ 設定</div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- 台股 -->
+  <div class="section active" id="sec-tw">
+    <div class="section-label">PORTFOLIO OVERVIEW</div>
+    <div class="summary-grid" id="tw-summary"></div>
+    <div class="section-label">WATCHLIST</div>
+    <div id="tw-stocks"></div>
+    <button class="btn btn-primary" onclick="refreshTW()" id="btn-tw-refresh">
+      ⟳ 更新台股行情
+    </button>
+    <div style="margin-top:10px;">
+      <button class="btn btn-secondary btn-sm" onclick="openAddStock('tw')">＋ 新增標的</button>
+    </div>
+  </div>
+
+  <!-- 美股 -->
+  <div class="section" id="sec-us">
+    <div class="section-label">PORTFOLIO OVERVIEW</div>
+    <div class="summary-grid" id="us-summary"></div>
+    <div class="section-label">HOLDINGS</div>
+    <div id="us-stocks"></div>
+    <button class="btn btn-primary" onclick="refreshUS()" id="btn-us-refresh">
+      ⟳ 更新美股行情
+    </button>
+    <div style="margin-top:10px;">
+      <button class="btn btn-secondary btn-sm" onclick="openAddStock('us')">＋ 新增持倉</button>
+    </div>
+  </div>
+
+  <!-- 分析 -->
+  <div class="section" id="sec-analysis">
+    <div class="section-label">AI ANALYSIS</div>
+    <div style="margin-bottom:10px;">
+      <button class="btn btn-primary" onclick="runAnalysis('tw')" style="margin-bottom:8px">
+        🧠 分析台股
+      </button>
+      <button class="btn btn-secondary" onclick="runAnalysis('us')">
+        🧠 分析美股持倉
+      </button>
+    </div>
+    <div class="loading-bar"><div class="loading-fill" id="analysis-progress"></div></div>
+    <div id="analysis-status" style="font-size:12px;color:var(--text3);margin-bottom:8px;min-height:16px;"></div>
+    <div id="analysis-output">
+      <div class="analysis-placeholder">點擊上方按鈕開始 AI 分析<br><br>系統將抓取最新行情並透過 Claude 生成機構級投資決策備忘錄</div>
+    </div>
+  </div>
+
+  <!-- 設定 -->
+  <div class="section" id="sec-settings">
+    <div class="section-label">API CONFIGURATION</div>
+    <div class="card">
+      <div class="card-header" onclick="toggleCard('api-card')">
+        <div class="card-title">🔑 Anthropic API Key</div>
+        <span class="card-chevron" id="chev-api-card">▼</span>
+      </div>
+      <div class="card-body" id="api-card">
+        <div class="form-row">
+          <div class="form-label">API Key（儲存在本機，不會上傳）</div>
+          <input class="form-input" type="password" id="api-key-input" placeholder="sk-ant-api03-...">
+        </div>
+        <button class="btn btn-primary" onclick="saveApiKey()">儲存 API Key</button>
+        <div style="margin-top:10px;" class="api-status">
+          <div class="dot" id="api-dot"></div>
+          <span id="api-status-text">未設定</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">MANAGE STOCKS</div>
+    <div class="card">
+      <div class="card-header" onclick="toggleCard('tw-manage')">
+        <div class="card-title">🇹🇼 台股清單</div>
+        <span class="card-chevron" id="chev-tw-manage">▼</span>
+      </div>
+      <div class="card-body" id="tw-manage">
+        <div id="tw-manage-list"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header" onclick="toggleCard('us-manage')">
+        <div class="card-title">🇺🇸 美股清單</div>
+        <span class="card-chevron" id="chev-us-manage">▼</span>
+      </div>
+      <div class="card-body" id="us-manage">
+        <div id="us-manage-list"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <button class="btn btn-danger" onclick="clearAllData()">🗑 清除所有資料</button>
+  </div>
+
+</div><!-- /content -->
+
+<!-- ADD STOCK MODAL -->
+<div class="modal-overlay" id="modal-add">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-title-text">新增標的</span>
+      <span class="modal-close" onclick="closeModal()">✕</span>
+    </div>
+    <div class="form-row">
+      <div class="form-label">股票代碼</div>
+      <input class="form-input" id="add-ticker" placeholder="例：2330 或 NVDA" style="text-transform:uppercase">
+    </div>
+    <div class="form-row">
+      <div class="form-label">名稱（選填）</div>
+      <input class="form-input" id="add-name" placeholder="例：台積電">
+    </div>
+    <div id="add-position-fields">
+      <div class="form-grid">
+        <div class="form-row">
+          <div class="form-label">持股數量</div>
+          <input class="form-input" id="add-shares" type="number" placeholder="100">
+        </div>
+        <div class="form-row">
+          <div class="form-label">單位成本</div>
+          <input class="form-input" id="add-cost" type="number" step="0.001" placeholder="500">
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="confirmAddStock()">確認新增</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+let currentModal = null;
+const DEFAULT_TW = [
+  {id:"0050",name:"元大台灣50"},{id:"2327",name:"國巨"},
+  {id:"2454",name:"聯發科"},{id:"3017",name:"奇鋐"},
+  {id:"3037",name:"欣興"},{id:"3105",name:"穩懋"},
+  {id:"3363",name:"上詮"},{id:"3661",name:"世芯-KY"},
+  {id:"4585",name:"久裕"},{id:"6187",name:"萬潤"},
+  {id:"6789",name:"采鈺"},{id:"8027",name:"通訊行"}
+];
+const DEFAULT_US = [
+  {id:"BABA",name:"阿里巴巴",shares:60,    cost:164.167},
+  {id:"COHR",name:"相干科技", shares:50,    cost:238.000},
+  {id:"FCX", name:"自由港礦業",shares:105.1973,cost:24.811},
+  {id:"GRAB",name:"Grab",     shares:300,   cost:4.533},
+  {id:"HIMX",name:"奇景光電", shares:100,   cost:9.500},
+  {id:"INTC",name:"英特爾",   shares:100,   cost:80.000},
+  {id:"LFMD",name:"LifeMD",   shares:200,   cost:6.600},
+  {id:"LITE",name:"Lumentum", shares:30,    cost:521.667},
+  {id:"MRVL",name:"邁威爾",   shares:100.0773,cost:63.559},
+  {id:"ONDS",name:"Ondas",    shares:200,   cost:9.000},
+  {id:"PLTR",name:"Palantir", shares:1150,  cost:52.327},
+  {id:"RXRX",name:"Recursion",shares:200,   cost:4.750},
+  {id:"TSLA",name:"特斯拉",   shares:80,    cost:381.563},
+  {id:"VRT", name:"Vertiv",   shares:50,    cost:300.000},
+];
+
+function loadState() {
+  return {
+    apiKey: localStorage.getItem('ws_api_key') || '',
+    twStocks: JSON.parse(localStorage.getItem('ws_tw') || 'null') || DEFAULT_TW,
+    usStocks: JSON.parse(localStorage.getItem('ws_us') || 'null') || DEFAULT_US,
+    twPrices: JSON.parse(localStorage.getItem('ws_tw_prices') || '{}'),
+    usPrices: JSON.parse(localStorage.getItem('ws_us_prices') || '{}'),
+  };
+}
+function saveState(state) {
+  if (state.apiKey  !== undefined) localStorage.setItem('ws_api_key', state.apiKey);
+  if (state.twStocks) localStorage.setItem('ws_tw', JSON.stringify(state.twStocks));
+  if (state.usStocks) localStorage.setItem('ws_us', JSON.stringify(state.usStocks));
+  if (state.twPrices) localStorage.setItem('ws_tw_prices', JSON.stringify(state.twPrices));
+  if (state.usPrices) localStorage.setItem('ws_us_prices', JSON.stringify(state.usPrices));
+}
+
+let S = loadState();
+
+// ══════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════
+function toast(msg, ms=2000) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), ms);
+}
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach((t,i)=> t.classList.toggle('active', ['tw','us','analysis','settings'][i]===id));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  if (id==='settings') renderSettings();
+}
+function toggleCard(id) {
+  const body = document.getElementById(id);
+  const chev = document.getElementById('chev-'+id);
+  const open = body.classList.toggle('open');
+  if (chev) chev.classList.toggle('open', open);
+}
+function clr(chg) { return chg > 0 ? 'up' : chg < 0 ? 'dn' : 'nt'; }
+function arrow(chg) { return chg > 0 ? '▲' : chg < 0 ? '▼' : '─'; }
+function fmt(n, dec=2) { return n == null || isNaN(n) ? '─' : Number(n).toFixed(dec); }
+
+// ══════════════════════════════════════════════════
+// TIME
+// ══════════════════════════════════════════════════
+function updateTime() {
+  const tw = new Date(new Date().toLocaleString('en-US', {timeZone:'Asia/Taipei'}));
+  const hh = String(tw.getHours()).padStart(2,'0');
+  const mm = String(tw.getMinutes()).padStart(2,'0');
+  const ss = String(tw.getSeconds()).padStart(2,'0');
+  const d  = `${tw.getFullYear()}/${String(tw.getMonth()+1).padStart(2,'0')}/${String(tw.getDate()).padStart(2,'0')}`;
+  document.getElementById('header-time').innerHTML = `${d}<br>${hh}:${mm}:${ss} TWN`;
+}
+setInterval(updateTime, 1000); updateTime();
+
+// ══════════════════════════════════════════════════
+// YAHOO FINANCE API
+// ══════════════════════════════════════════════════
+function calcRSI(closes, p=14) {
+  if (closes.length < p+1) return 0;
+  let g=0, l=0;
+  for (let i=1;i<=p;i++) {
+    const d = closes[closes.length-i] - closes[closes.length-i-1];
+    d>0 ? g+=d : l+=Math.abs(d);
+  }
+  g/=p; l/=p;
+  return l===0 ? 100 : Math.round((100 - 100/(1+g/l))*10)/10;
+}
+function calcEMA(data, n) {
+  const k=2/(n+1); let res=[data[0]];
+  for (let i=1;i<data.length;i++) res.push(data[i]*k+res[i-1]*(1-k));
+  return res;
+}
+function calcMACD(closes) {
+  if (closes.length < 35) return {macd:0,signal:0,hist:0};
+  const e12 = calcEMA(closes,12), e26 = calcEMA(closes,26);
+  const dif  = e12.map((v,i)=>v-e26[i]);
+  const sig  = calcEMA(dif,9);
+  return {
+    macd:   Math.round(dif[dif.length-1]*1000)/1000,
+    signal: Math.round(sig[sig.length-1]*1000)/1000,
+    hist:   Math.round((dif[dif.length-1]-sig[sig.length-1])*1000)/1000,
+  };
+}
+function calcMA(closes, n) {
+  if (closes.length < n) return 0;
+  return Math.round(closes.slice(-n).reduce((a,b)=>a+b)/n*100)/100;
+}
+
+// ── 填入您的 Cloudflare Worker 網址 ──────────────────────────────────
+// 部署 worker.js 後，把網址貼在這裡，例如：
+// const PROXY = 'https://treasuries.stantaitra.workers.dev';
+// 若尚未部署，留空字串則改用備援 API
+const PROXY = 'https://treasuries.stantaitra.workers.dev';
+// ──────────────────────────────────────────────────────────────────
+
+async function fetchYahoo(symbol) {
+  const suffix = /^\d{4}$/.test(symbol) ? '.TW' : '';
+  const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}${suffix}?interval=1d&range=4mo`;
+  const finalUrl = PROXY ? `${PROXY}?url=${encodeURIComponent(yahooUrl)}` : yahooUrl;
+  const r = await fetch(finalUrl, {headers:{'User-Agent':'Mozilla/5.0'}});
+  const data = await r.json();
+  const res  = data.chart.result[0];
+  const meta = res.meta;
+  const q    = res.indicators.quote[0];
+  const closes  = q.close.filter(Boolean);
+  const volumes = q.volume.filter(Boolean);
+  const price = meta.regularMarketPrice ?? closes.at(-1);
+  const prev  = meta.previousClose ?? closes.at(-2) ?? 0;
+  const chg   = prev ? Math.round((price-prev)/prev*10000)/100 : 0;
+  const vol5  = volumes.slice(-5).reduce((a,b)=>a+b,0) / Math.min(5,volumes.length);
+  const macd  = calcMACD(closes);
+  return {
+    price: Math.round(price*100)/100,
+    prev, chg,
+    ma5:  calcMA(closes,5), ma20: calcMA(closes,20), ma60: calcMA(closes,60),
+    rsi:  calcRSI(closes),
+    macd: macd.hist,
+    vol:  volumes.at(-1)??0,
+    vol5: Math.round(vol5),
+    volR: vol5 ? Math.round(volumes.at(-1)/vol5*100)/100 : 0,
+  };
+}
+
+// ══════════════════════════════════════════════════
+// RENDER TW
+// ══════════════════════════════════════════════════
+function renderTW() {
+  const stocks = S.twStocks;
+  const prices = S.twPrices;
+  let gainers=0, losers=0;
+  const html = stocks.map(s => {
+    const p = prices[s.id] || {};
+    const chg = p.chg ?? 0;
+    if (chg>0) gainers++; else if (chg<0) losers++;
+    const rsi = p.rsi ?? 0;
+    const rsiBadge = rsi>=80 ? `<span class="badge badge-warn">⚠️超買</span>` :
+                     rsi<=20 ? `<span class="badge badge-info">💡超賣</span>` : '';
+    const maTrend = p.price && p.ma20 ?
+      (p.price>p.ma5&&p.ma5>p.ma20&&p.ma20>(p.ma60||0) ?
+        `<span class="badge badge-up">多頭排列</span>` :
+        p.price<p.ma5&&p.ma5<p.ma20 ?
+        `<span class="badge badge-dn">空頭排列</span>` : '') : '';
+    const volBadge = p.volR>=2 ? `<span class="badge badge-warn">🔥爆量</span>` :
+                     p.volR>=1.5 ? `<span class="badge badge-up">放量</span>` : '';
+    return `
+    <div class="stock-item">
+      <div class="stock-main" onclick="toggleDetail('tw-${s.id}')">
+        <div>
+          <div class="stock-ticker">${s.id}</div>
+          <div class="stock-name">${s.name}</div>
+        </div>
+        <div style="flex:1"></div>
+        <div>
+          <div class="stock-price ${clr(chg)}">${p.price ? '$'+p.price : '─'}</div>
+          <div class="stock-chg ${clr(chg)}">${p.price ? arrow(chg)+fmt(Math.abs(chg))+'%' : '點更新'}</div>
+        </div>
+      </div>
+      <div class="stock-detail" id="tw-${s.id}">
+        <div style="margin-top:8px;">${rsiBadge}${maTrend}${volBadge}</div>
+        <div class="indicator-grid">
+          <div class="ind-box">
+            <div class="ind-label">MA 5/20/60</div>
+            <div class="ind-value" style="font-size:11px;">${fmt(p.ma5,1)} / ${fmt(p.ma20,1)} / ${fmt(p.ma60,1)}</div>
+          </div>
+          <div class="ind-box">
+            <div class="ind-label">RSI (14)</div>
+            <div class="ind-value ${rsi>=80?'up':rsi<=20?'dn':''}">${fmt(rsi,1)}</div>
+          </div>
+          <div class="ind-box">
+            <div class="ind-label">MACD 柱</div>
+            <div class="ind-value ${(p.macd??0)>=0?'up':'dn'}">${(p.macd??0)>=0?'↑':'↓'}${fmt(Math.abs(p.macd??0),3)}</div>
+          </div>
+          <div class="ind-box">
+            <div class="ind-label">量比</div>
+            <div class="ind-value ${(p.volR??0)>=1.5?'up':''}">${fmt(p.volR,2)}x</div>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-sm" style="margin-top:10px;width:auto;" onclick="removeStock('tw','${s.id}')">移除</button>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('tw-stocks').innerHTML = html || '<div style="color:var(--text3);text-align:center;padding:30px;">尚無標的，請新增</div>';
+  document.getElementById('tw-summary').innerHTML = `
+    <div class="sum-card">
+      <div class="sum-label">WATCHING</div>
+      <div class="sum-value">${stocks.length}</div>
+      <div class="sum-sub">追蹤標的</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">TODAY</div>
+      <div class="sum-value"><span class="up">${gainers}▲</span> <span class="dn">${losers}▼</span></div>
+      <div class="sum-sub">漲跌分佈</div>
+    </div>`;
+}
+
+async function refreshTW() {
+  const btn = document.getElementById('btn-tw-refresh');
+  btn.textContent = '⏳ 更新中...'; btn.disabled = true;
+  let done = 0;
+  for (const s of S.twStocks) {
+    try {
+      S.twPrices[s.id] = await fetchYahoo(s.id);
+    } catch(e) { console.warn(s.id, e); }
+    done++;
+    btn.textContent = `⏳ ${done}/${S.twStocks.length}`;
+  }
+  saveState({twPrices: S.twPrices});
+  renderTW();
+  btn.textContent = '⟳ 更新台股行情'; btn.disabled = false;
+  toast('✅ 台股行情已更新');
+}
+
+// ══════════════════════════════════════════════════
+// RENDER US
+// ══════════════════════════════════════════════════
+function renderUS() {
+  const stocks = S.usStocks;
+  const prices = S.usPrices;
+  let totalVal=0, totalCost=0, dayPnl=0;
+  stocks.forEach(s => {
+    const p = prices[s.id] || {};
+    if (p.price && s.cost) {
+      totalVal  += p.price * (s.shares||0);
+      totalCost += s.cost  * (s.shares||0);
+      if (p.prev) dayPnl += (p.price - p.prev) * (s.shares||0);
+    }
+  });
+  const totalPnl = totalVal - totalCost;
+  const totalPnlPct = totalCost ? totalPnl/totalCost*100 : 0;
+
+  const html = [...stocks].sort((a,b) => {
+    const pa = prices[a.id], pb = prices[b.id];
+    if (!pa || !pb) return 0;
+    const pnlA = pa.price ? (pa.price-a.cost)/a.cost : 0;
+    const pnlB = pb.price ? (pb.price-b.cost)/b.cost : 0;
+    return pnlB - pnlA;
+  }).map(s => {
+    const p = prices[s.id] || {};
+    const chg = p.chg ?? 0;
+    const pnl = p.price && s.cost ? (p.price-s.cost)*(s.shares||0) : null;
+    const pnlPct = p.price && s.cost ? (p.price-s.cost)/s.cost*100 : null;
+    const rsi = p.rsi ?? 0;
+    const rsiBadge = rsi>=80 ? `<span class="badge badge-warn">⚠️超買</span>` :
+                     rsi<=20 ? `<span class="badge badge-info">💡超賣</span>` : '';
+    const pnlBadge = pnl !== null ?
+      `<span class="badge ${pnl>=0?'badge-up':'badge-dn'}">${pnl>=0?'+':''}$${Math.round(pnl).toLocaleString()} (${pnlPct>=0?'+':''}${fmt(pnlPct)}%)</span>` : '';
+    return `
+    <div class="stock-item">
+      <div class="stock-main" onclick="toggleDetail('us-${s.id}')">
+        <div>
+          <div class="stock-ticker">${s.id}</div>
+          <div class="stock-name">${s.name}</div>
+        </div>
+        <div style="flex:1"></div>
+        <div>
+          <div class="stock-price ${clr(chg)}">${p.price ? '$'+p.price : '─'}</div>
+          <div class="stock-chg ${clr(chg)}">${p.price ? arrow(chg)+fmt(Math.abs(chg))+'%' : '點更新'}</div>
+        </div>
+      </div>
+      <div class="stock-detail" id="us-${s.id}">
+        <div style="margin-top:8px;">${pnlBadge}${rsiBadge}</div>
+        <div class="indicator-grid">
+          <div class="ind-box">
+            <div class="ind-label">持倉成本</div>
+            <div class="ind-value">$${s.cost}</div>
+            <div class="ind-sub">${s.shares} 股</div>
+          </div>
+          <div class="ind-box">
+            <div class="ind-label">MA 5/20/50</div>
+            <div class="ind-value" style="font-size:11px;">${fmt(p.ma5,2)} / ${fmt(p.ma20,2)} / ${fmt(p.ma60,2)}</div>
+          </div>
+          <div class="ind-box">
+            <div class="ind-label">RSI (14)</div>
+            <div class="ind-value ${rsi>=80?'up':rsi<=20?'dn':''}">${fmt(rsi,1)}</div>
+          </div>
+          <div class="ind-box">
+            <div class="ind-label">MACD 柱</div>
+            <div class="ind-value ${(p.macd??0)>=0?'up':'dn'}">${(p.macd??0)>=0?'↑':'↓'}${fmt(Math.abs(p.macd??0),3)}</div>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-sm" style="margin-top:10px;width:auto;" onclick="removeStock('us','${s.id}')">移除</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('us-stocks').innerHTML = html || '<div style="color:var(--text3);text-align:center;padding:30px;">尚無持倉</div>';
+  document.getElementById('us-summary').innerHTML = `
+    <div class="sum-card">
+      <div class="sum-label">TOTAL VALUE</div>
+      <div class="sum-value">$${Math.round(totalVal).toLocaleString()}</div>
+      <div class="sum-sub">總市值 USD</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">TOTAL P&L</div>
+      <div class="sum-value ${totalPnl>=0?'up':'dn'}">${totalPnl>=0?'+':''}$${Math.round(totalPnl).toLocaleString()}</div>
+      <div class="sum-sub ${totalPnlPct>=0?'up':'dn'}">${totalPnlPct>=0?'+':''}${fmt(totalPnlPct)}% 總報酬</div>
+    </div>`;
+}
+
+async function refreshUS() {
+  const btn = document.getElementById('btn-us-refresh');
+  btn.textContent = '⏳ 更新中...'; btn.disabled = true;
+  let done = 0;
+  for (const s of S.usStocks) {
+    try {
+      S.usPrices[s.id] = await fetchYahoo(s.id);
+    } catch(e) { console.warn(s.id, e); }
+    done++;
+    btn.textContent = `⏳ ${done}/${S.usStocks.length}`;
+  }
+  saveState({usPrices: S.usPrices});
+  renderUS();
+  btn.textContent = '⟳ 更新美股行情'; btn.disabled = false;
+  toast('✅ 美股行情已更新');
+}
+
+// ══════════════════════════════════════════════════
+// ANALYSIS
+// ══════════════════════════════════════════════════
+async function runAnalysis(market) {
+  const key = S.apiKey;
+  if (!key) { toast('❌ 請先在設定中輸入 API Key'); switchTab('settings'); return; }
+
+  const prices = market==='tw' ? S.twPrices : S.usPrices;
+  const stocks = market==='tw' ? S.twStocks : S.usStocks;
+  if (!Object.keys(prices).length) {
+    toast(`❌ 請先更新${market==='tw'?'台股':'美股'}行情`);
+    switchTab(market); return;
+  }
+
+  const prog = document.getElementById('analysis-progress');
+  const stat = document.getElementById('analysis-status');
+  const out  = document.getElementById('analysis-output');
+  prog.style.width='20%'; stat.textContent='組裝分析數據中...';
+  out.innerHTML = '<div class="analysis-placeholder">分析進行中，請稍候...</div>';
+
+  const rows = stocks.map(s => {
+    const p = prices[s.id] || {};
+    if (market==='tw') {
+      return `${s.id}${s.name}: 現價=${p.price} 漲跌=${p.chg}% MA5=${p.ma5} MA20=${p.ma20} MA60=${p.ma60} RSI=${p.rsi} MACD柱=${p.macd} 量比=${p.volR}x`;
+    } else {
+      const pnl = p.price && s.cost ? ((p.price-s.cost)/s.cost*100).toFixed(2) : 0;
+      return `${s.id}${s.name}: 現價=$${p.price} 漲跌=${p.chg}% 成本=$${s.cost} 持股=${s.shares} 損益=${pnl}% MA5=${p.ma5} MA20=${p.ma20} RSI=${p.rsi} MACD柱=${p.macd}`;
+    }
+  }).join('\n');
+
+  const now = new Date().toLocaleString('zh-TW', {timeZone:'Asia/Taipei'});
+  const prompt = market==='tw' ?
+    `你是華爾街頂級基金投資長。時間：${now}（台股）\n\n各標的技術數據：\n${rows}\n\n請輸出IC Memo（1500字內，手機閱讀）：\n【大盤判讀】一句話總結盤勢\n【個股訊號】每檔：評級/進場價/止損/目標/技術判讀\n【三大操作重點】\n【風險提示】\n【自我檢核】\n數據說話，不作絕對保證。` :
+    `你是華爾街頂級基金投資長。時間：${now}（美股盤後）\n\n持倉數據：\n${rows}\n\n請輸出持倉管理備忘錄（1500字內，手機閱讀）：\n【今日盤勢】\n【持倉評估】每檔：操作建議/核心判斷\n【持倉優化】最需減碼/最值得加碼各1~2檔\n【風險提示】\n【自我檢核】\n數據說話，不作絕對保證。`;
+
+  prog.style.width='50%'; stat.textContent='呼叫 Claude 分析中...';
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        messages: [{role:'user', content: prompt}],
+      }),
+    });
+    const data = await resp.json();
+    prog.style.width='100%'; stat.textContent='';
+    if (data.content) {
+      const text = data.content[0].text;
+      out.innerHTML = `<div class="analysis-box">${text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/【(.*?)】/g,'<b style="color:var(--accent)">【$1】</b>')}</div>`;
+    } else {
+      const err = data.error?.message || JSON.stringify(data);
+      out.innerHTML = `<div class="analysis-box" style="color:var(--red)">❌ API 錯誤：${err}</div>`;
+    }
+  } catch(e) {
+    prog.style.width='100%';
+    out.innerHTML = `<div class="analysis-box" style="color:var(--red)">❌ 連線失敗：${e.message}</div>`;
+  }
+  setTimeout(() => { prog.style.width='0%'; }, 1500);
+}
+
+// ══════════════════════════════════════════════════
+// STOCK MANAGEMENT
+// ══════════════════════════════════════════════════
+function toggleDetail(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+function removeStock(market, id) {
+  if (!confirm(`確定移除 ${id}？`)) return;
+  if (market==='tw') { S.twStocks = S.twStocks.filter(s=>s.id!==id); saveState({twStocks:S.twStocks}); renderTW(); }
+  else               { S.usStocks = S.usStocks.filter(s=>s.id!==id); saveState({usStocks:S.usStocks}); renderUS(); }
+  toast(`已移除 ${id}`);
+}
+function openAddStock(market) {
+  currentModal = market;
+  document.getElementById('modal-title-text').textContent = market==='tw' ? '新增台股標的' : '新增美股持倉';
+  document.getElementById('add-position-fields').style.display = market==='us' ? 'block' : 'none';
+  ['add-ticker','add-name','add-shares','add-cost'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value='';
+  });
+  document.getElementById('modal-add').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-add').classList.remove('open');
+}
+function confirmAddStock() {
+  const ticker = document.getElementById('add-ticker').value.trim().toUpperCase();
+  const name   = document.getElementById('add-name').value.trim() || ticker;
+  if (!ticker) { toast('❌ 請輸入代碼'); return; }
+  if (currentModal==='tw') {
+    if (S.twStocks.find(s=>s.id===ticker)) { toast('已存在'); return; }
+    S.twStocks.push({id:ticker, name});
+    saveState({twStocks:S.twStocks}); renderTW();
+  } else {
+    const shares = parseFloat(document.getElementById('add-shares').value) || 0;
+    const cost   = parseFloat(document.getElementById('add-cost').value)   || 0;
+    if (S.usStocks.find(s=>s.id===ticker)) { toast('已存在'); return; }
+    S.usStocks.push({id:ticker, name, shares, cost});
+    saveState({usStocks:S.usStocks}); renderUS();
+  }
+  closeModal(); toast(`✅ 已新增 ${ticker}`);
+}
+
+// ══════════════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════════════
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  S.apiKey = key; saveState({apiKey:key});
+  updateApiStatus(); toast('✅ API Key 已儲存');
+}
+function updateApiStatus() {
+  const ok = !!S.apiKey;
+  document.getElementById('api-dot').className = 'dot' + (ok?' ok':'');
+  document.getElementById('api-status-text').textContent = ok ? 'API Key 已設定' : '未設定';
+  if (ok && document.getElementById('api-key-input'))
+    document.getElementById('api-key-input').value = S.apiKey;
+}
+function renderSettings() {
+  updateApiStatus();
+  ['tw','us'].forEach(m => {
+    const stocks = m==='tw' ? S.twStocks : S.usStocks;
+    document.getElementById(`${m}-manage-list`).innerHTML = stocks.map(s =>
+      `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+        <span style="font-family:var(--mono);font-size:13px;">${s.id} ${s.name}</span>
+        <button class="btn btn-danger btn-sm" onclick="removeStock('${m}','${s.id}')">移除</button>
+      </div>`
+    ).join('');
+  });
+}
+function clearAllData() {
+  if (!confirm('確定清除所有資料？此操作無法復原。')) return;
+  localStorage.clear(); S = loadState();
+  renderTW(); renderUS(); toast('已清除');
+}
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+document.getElementById('modal-add').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-add')) closeModal();
+});
+renderTW();
+renderUS();
+updateApiStatus();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(r => console.log('SW registered:', r.scope))
+      .catch(e => console.warn('SW failed:', e));
+  });
+}
+</script>
+</body>
+</html>
